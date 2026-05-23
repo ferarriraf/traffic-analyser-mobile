@@ -1,5 +1,6 @@
 package com.compleus.trafficanalyser.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,11 +16,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Android
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -33,7 +37,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -151,6 +157,7 @@ private fun FilterRow(selected: ProtocolFilter, onSelect: (ProtocolFilter) -> Un
 
 @Composable
 private fun PacketRow(packet: CapturedPacket, onClick: () -> Unit) {
+    val appUi = rememberAppUi(packet.uid)
     Row(
         Modifier
             .fillMaxWidth()
@@ -158,19 +165,57 @@ private fun PacketRow(packet: CapturedPacket, onClick: () -> Unit) {
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        ProtocolBadge(packet.protocol)
+        AppIcon(appUi.icon)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(packet.source, style = MonoStyle, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ProtocolBadge(packet.protocol)
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    appUi.label,
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Text(packet.source, style = MonoStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
                 "→ ${packet.destination}",
                 style = MonoStyle.copy(color = MaterialTheme.colorScheme.primary),
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Spacer(Modifier.width(8.dp))
         Column(horizontalAlignment = Alignment.End) {
             Text("${packet.totalLength} o", style = MaterialTheme.typography.labelMedium)
             Text(formatTime(packet.timestampMs), style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Composable
+private fun AppIcon(icon: ImageBitmap?) {
+    if (icon != null) {
+        Image(
+            bitmap = icon,
+            contentDescription = null,
+            modifier = Modifier.size(32.dp).clip(RoundedCornerShape(8.dp)),
+        )
+    } else {
+        Box(
+            Modifier
+                .size(32.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background(Color(0xFFB0BEC5)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                Icons.Filled.Android,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }
@@ -207,14 +252,16 @@ private fun EmptyState(capturing: Boolean) {
 @Composable
 private fun PacketDetailSheet(packet: CapturedPacket, onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState()
+    val appUi = rememberAppUi(packet.uid)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.padding(start = 20.dp, end = 20.dp, bottom = 32.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ProtocolBadge(packet.protocol)
+                AppIcon(appUi.icon)
                 Spacer(Modifier.width(10.dp))
-                Text("Détail du paquet", style = MaterialTheme.typography.titleLarge)
+                Text(appUi.label, style = MaterialTheme.typography.titleLarge)
             }
             Spacer(Modifier.size(12.dp))
+            DetailRow("Application", appUi.label)
             DetailRow("Horodatage", formatTime(packet.timestampMs))
             DetailRow("Version IP", "IPv${packet.ipVersion}")
             DetailRow("Protocole", packet.protocol.label)

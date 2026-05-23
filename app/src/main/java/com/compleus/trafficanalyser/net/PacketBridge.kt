@@ -46,6 +46,9 @@ class PacketBridge(
     private val udp = UdpForwarder(this)
     private val tcp = TcpForwarder(this)
 
+    /** Optional hook to attribute a packet to the owning app's UID. */
+    var uidResolver: ((IpPacket) -> Int)? = null
+
     fun start() {
         running = true
         networkThread = Thread({ networkLoop() }, "tun-network").apply { start() }
@@ -110,7 +113,8 @@ class PacketBridge(
                 if (n < 0) break else continue
             }
             val packet = IpPacket.parse(buffer, n) ?: continue
-            PacketRepository.add(packet)
+            val uid = uidResolver?.invoke(packet) ?: -1
+            PacketRepository.add(packet, uid)
             if (packet.version != 4) continue
             if (packet.protocol != 6 && packet.protocol != 17) continue
             val copy = buffer.copyOf(n)

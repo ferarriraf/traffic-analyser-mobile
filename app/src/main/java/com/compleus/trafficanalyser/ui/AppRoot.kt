@@ -30,7 +30,6 @@ fun AppRoot(
 ) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val capturing by viewModel.capturing.collectAsStateWithLifecycle()
-    val hotspot by viewModel.hotspot.collectAsStateWithLifecycle()
 
     Scaffold(
         topBar = {
@@ -70,7 +69,7 @@ fun AppRoot(
                     capturing = capturing,
                     onToggleCapture = { onToggleCapture(capturing) },
                 )
-                else -> HotspotScreen(state = hotspot)
+                else -> HotspotScreen(viewModel = viewModel)
             }
         }
     }

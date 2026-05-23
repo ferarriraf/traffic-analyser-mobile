@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.compleus.trafficanalyser.MainActivity
 import com.compleus.trafficanalyser.R
+import com.compleus.trafficanalyser.appinfo.AppResolver
 import com.compleus.trafficanalyser.net.PacketBridge
 import java.net.DatagramSocket
 import java.net.Socket
@@ -59,6 +60,7 @@ class CaptureVpnService : VpnService() {
         tun = pfd
 
         startForegroundCompat()
+        AppResolver.init(this)
         PacketRepository.startPump()
 
         val engine = PacketBridge(pfd) { socket ->
@@ -68,6 +70,7 @@ class CaptureVpnService : VpnService() {
                 else -> false
             }
         }
+        engine.uidResolver = { AppResolver.resolveUid(it) }
         bridge = engine
         engine.start()
         CaptureState.setRunning(true)

@@ -62,8 +62,8 @@ object PacketRepository {
     }
 
     /** Records a parsed datagram. Cheap and lock-guarded; safe from any thread. */
-    fun add(packet: IpPacket) {
-        val captured = packet.toCaptured(System.currentTimeMillis())
+    fun add(packet: IpPacket, uid: Int = -1) {
+        val captured = packet.toCaptured(System.currentTimeMillis(), uid)
         synchronized(lock) {
             buffer.addFirst(captured)
             while (buffer.size > MAX_PACKETS) buffer.removeLast()
@@ -103,7 +103,7 @@ object PacketRepository {
         _stats.value = statsSnapshot
     }
 
-    private fun IpPacket.toCaptured(timestamp: Long): CapturedPacket {
+    private fun IpPacket.toCaptured(timestamp: Long, uid: Int): CapturedPacket {
         val proto = Protocol.fromNumber(protocol)
         val payload = when (proto) {
             Protocol.TCP -> tcpPayloadLength
@@ -124,6 +124,7 @@ object PacketRepository {
             payloadLength = payload,
             ttl = ttl,
             tcpFlags = if (proto == Protocol.TCP) tcpFlagsLabel() else null,
+            uid = uid,
         )
     }
 }

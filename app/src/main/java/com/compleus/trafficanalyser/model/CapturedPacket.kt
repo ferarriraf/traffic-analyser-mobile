@@ -18,6 +18,7 @@ data class CapturedPacket(
     val payloadLength: Int,
     val ttl: Int,
     val tcpFlags: String?,
+    val uid: Int = -1,
 ) {
     val hasPorts: Boolean
         get() = protocol == Protocol.TCP || protocol == Protocol.UDP
