@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Traffic Analyser</string>
+    <string name="vpn_channel_name">Capture du trafic</string>
+    <string name="vpn_channel_desc">Notification affichée pendant la capture du trafic réseau.</string>
+    <string name="capturing_title">Capture en cours</string>
+    <string name="capturing_text">Analyse du trafic réseau de l\'appareil</string>
+</resources>
